@@ -49,12 +49,16 @@ function initDragEvents() {
     ui.slots.forEach(function (slot) {
         initDropzone(slot);
     });
+
+    initDropzone(ui.mixedCardsContainer);
 }
 
 function initDraggable(draggable) {
     draggable.setAttribute("draggable", true);
     draggable.addEventListener("dragstart", handleDragStart);
     draggable.addEventListener("dragend", handleDragEnd);
+    draggable.addEventListener("dragenter", handleDragEnter);
+    draggable.addEventListener("dragover", handleDragOver);
 }
 
 function initDropzone(dropzone) {
@@ -80,23 +84,66 @@ function handleDragOver(e) {
 
 function handleDragEnter(e) {
     console.log("Drag enter of", e.currentTarget);
+    if (game.dragged.classList.contains(e.currentTarget.classList[1]) &&
+        e.currentTarget.classList.contains("card-slot")){
+        e.currentTarget.classList.add("hover-container");
+    }
+
+    else if (e.currentTarget.classList.contains("mixed-cards")){
+        e.currentTarget.classList.add("hover-container");
+    }
+    else if(e.currentTarget.classList.contains("card-slot")){
+
+        e.currentTarget.classList.add("hover-container-wrong");
+    }
+
+
 }
 
 function handleDragLeave(e) {
     console.log("Drag leave of", e.currentTarget);
+    e.currentTarget.classList.remove('hover-container');
+    e.currentTarget.classList.remove('hover-container-wrong');
 }
 
 function handleDrop(e) {
     e.preventDefault();
     const dropzone = e.currentTarget;
     console.log("Drop of", dropzone);
+    dropzone.classList.remove(
+        'hover-container'
+    );
+    dropzone.classList.remove(
+        'hover-container-wrong'
+    );
 
-    if (dom.hasClass(dropzone, "card-slot")) {
+
+    if (dom.hasClass(dropzone, "card-slot") && (game.dragged.classList.contains(dropzone.classList[1]))) {
         if (dom.isEmpty(dropzone)) {
             dropzone.appendChild(game.dragged);
-            return;
         }
+
     }
+    else if (dropzone.classList.contains("mixed-cards")){
+            dropzone.appendChild(game.dragged);
+        }
+    hasWon();
 }
+
+
+function hasWon(){
+    let score = 0;
+    for(let i = 0; i <= 7; i++){
+        if (ui.slots[i].firstChild.classList.contains(ui.slots[i].classList[2])){
+            score = score + 1;
+        }
+
+    }
+    if (score === 8){
+        document.getElementById("win").style.opacity = "1";
+    }
+
+}
+
 
 initDragAndDrop();
